@@ -1,23 +1,42 @@
 import React from 'react';
+import { NavLink } from 'react-router-dom';
 
-// This is a placeholder for the Sidebar component we will create next
+const SidebarLink = ({ to, children }) => (
+  <NavLink
+    to={to}
+    className={({ isActive }) =>
+      `block p-2 rounded transition-colors duration-200 ${
+        isActive ? 'bg-indigo-600 text-white' : 'hover:bg-gray-700'
+      }`
+    }
+  >
+    {children}
+  </NavLink>
+);
+
 const Sidebar = () => (
-  <div className="w-64 h-screen bg-gray-800 text-white p-4">
-    <h2 className="text-xl font-bold mb-4">لوحة تحكم حاضر</h2>
-    <nav>
+  <div className="w-64 h-screen bg-gray-800 text-white flex flex-col p-4">
+    <div className="mb-8">
+        <h2 className="text-2xl font-bold text-center">
+            <span className="text-indigo-400">حاضر</span>
+        </h2>
+    </div>
+    <nav className="flex-grow">
       <ul>
-        <li className="mb-2"><a href="#" className="block p-2 rounded hover:bg-gray-700">نظرة عامة</a></li>
-        <li className="mb-2"><a href="#" className="block p-2 rounded hover:bg-gray-700">المجموعات</a></li>
-        <li className="mb-2"><a href="#" className="block p-2 rounded hover:bg-gray-700">التقارير</a></li>
-        <li className="mb-2"><a href="#" className="block p-2 rounded hover:bg-gray-700">الإعدادات</a></li>
+        <li className="mb-2"><SidebarLink to="/dashboard">نظرة عامة</SidebarLink></li>
+        <li className="mb-2"><SidebarLink to="/dashboard/groups">المجموعات</SidebarLink></li>
+        <li className="mb-2"><SidebarLink to="/dashboard/reports">التقارير</SidebarLink></li>
       </ul>
     </nav>
+    <div>
+        <SidebarLink to="/dashboard/settings">الإعدادات</SidebarLink>
+    </div>
   </div>
 );
 
 const DashboardLayout = ({ children }) => {
   return (
-    <div className="flex bg-gray-100" dir="rtl">
+    <div className="flex bg-gray-100 min-h-screen" dir="rtl">
       <Sidebar />
       <main className="flex-1 p-8">
         {children}

@@ -2,21 +2,29 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
-import authService from './services/authService';
+import GroupsPage from './pages/GroupsPage'; // Import the new page
+import { getCurrentUserToken } from './services/api';
 
 function App() {
-  const token = authService.getCurrentUserToken();
+  const token = getCurrentUserToken();
   const isAuthenticated = !!token; // Convert token string to boolean
 
   return (
     <Router>
       <Routes>
         <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <LoginPage />} />
+
+        {/* Protected Routes */}
         <Route
           path="/dashboard"
           element={isAuthenticated ? <DashboardPage /> : <Navigate to="/login" />}
         />
-        {/* Default route redirects to dashboard if authenticated, otherwise to login */}
+        <Route
+          path="/dashboard/groups"
+          element={isAuthenticated ? <GroupsPage /> : <Navigate to="/login" />}
+        />
+
+        {/* Default route */}
         <Route
           path="/"
           element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />}
