@@ -7,4 +7,9 @@ const authController = require('../controllers/auth.controller');
 // @access  Public
 router.post('/register', authController.register);
 
+// @route   POST /api/auth/login
+// @desc    Authenticate user and get token
+// @access  Public
+router.post('/login', authController.login);
+
 module.exports = router;

@@ -1,5 +1,58 @@
 const bcrypt = require('bcryptjs');
-const { sequelize, User, Role, Organization } = require('../../models');
+const jwt = require('jsonwebtoken');
+const { User } = require('../../models');
+
+// @desc    Login a user
+// @route   POST /api/auth/login
+// @access  Public
+exports.login = async (req, res) => {
+  const { email, password } = req.body;
+
+  // 1. Basic Validation
+  if (!email || !password) {
+    return res.status(400).json({ message: 'Please provide email and password.' });
+  }
+
+  try {
+    // 2. Find user by email
+    const user = await User.findOne({ where: { email } });
+    if (!user) {
+      return res.status(401).json({ message: 'Invalid credentials.' }); // Unauthorized
+    }
+
+    // 3. Compare passwords
+    const isMatch = await bcrypt.compare(password, user.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Invalid credentials.' }); // Unauthorized
+    }
+
+    // 4. User is authenticated, create JWT
+    const payload = {
+      user: {
+        id: user.id,
+        role: user.role_id, // In a real app, you might want to include the role name
+      },
+    };
+
+    jwt.sign(
+      payload,
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '1h' },
+      (err, token) => {
+        if (err) throw err;
+        res.json({
+          message: 'Login successful!',
+          token,
+        });
+      }
+    );
+
+  } catch (error) {
+    console.error('Login Error:', error);
+    res.status(500).json({ message: 'Server error during login.' });
+  }
+};
+
 
 // @desc    Register a new user, organization, and owner
 // @route   POST /api/auth/register
