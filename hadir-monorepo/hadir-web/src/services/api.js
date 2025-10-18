@@ -40,6 +40,20 @@ export const login = async (email, password) => {
   }
 };
 
+export const register = async (fullName, email, password, organizationName) => {
+  try {
+    // We assume the organization name is based on the user's name for simplicity
+    const response = await api.post('/auth/register', { fullName, email, password, organizationName });
+    // After registration, log the user in directly
+    if (response.data.token) {
+      localStorage.setItem('hadir_token', response.data.token);
+    }
+    return response.data;
+  } catch (error) {
+    throw error.response.data;
+  }
+};
+
 export const logout = () => {
   localStorage.removeItem('hadir_token');
 };
